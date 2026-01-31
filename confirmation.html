@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CrunchLoop — Confirmation</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner container">
+    <a class="brand" href="index.html">
+      <img src="logo.png" alt="CrunchLoop">
+      <div>
+        <b>CrunchLoop</b>
+        <div class="muted small">Bold Crunch. Local Flavour.</div>
+      </div>
+    </a>
+
+    <nav class="menu">
+      <a href="index.html">Home</a>
+      <a href="products.html">Flavours</a>
+      <a href="cart.html">Cart <span class="badge" data-cart-count>0</span></a>
+      <a href="policies.html">Policies</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container section">
+  <h2>Order Confirmed</h2>
+  <p class="muted">Thanks! We’ve received your order (prototype).</p>
+
+  <div class="checkoutGrid">
+
+    <!-- LEFT: Order info -->
+    <div class="card pad18">
+      <div id="orderInfo"></div>
+
+      <div class="verified" style="margin-top:12px;">✔ Payment Verified</div>
+
+      <div class="timeline" style="margin-top:14px;">
+        <div class="timeItem active">Order Placed</div>
+        <div class="timeItem">Processing</div>
+        <div class="timeItem">Shipped</div>
+        <div class="timeItem">Delivered</div>
+      </div>
+
+      <div style="margin-top:14px;">
+        <b>Estimated Delivery</b>
+        <div id="eta" class="muted"></div>
+      </div>
+
+      <div style="margin-top:14px;">
+        <b>Delivery Address</b>
+        <div id="addr" class="muted small"></div>
+      </div>
+
+      <div style="margin-top:14px;">
+        <b>Payment</b>
+        <div id="pay" class="muted small"></div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Summary -->
+    <div class="card pad18">
+      <h3 class="h3">Order Summary</h3>
+      <div id="summary" class="summaryList"></div>
+
+      <!-- ✅ actions row (no overlap) -->
+      <div class="actions">
+        <a class="btnGhost" href="#" id="downloadReceipt">Download Receipt (PDF)</a>
+        <a href="products.html" class="btnPrimary">Continue Shopping</a>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<script src="app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", ()=>{
+  updateCartBadge();
+
+  const raw = localStorage.getItem(ORDER_KEY);
+  if(!raw){
+    document.querySelector("main").innerHTML = `<p class="muted">No order found.</p>`;
+    return;
+  }
+
+  const order = JSON.parse(raw);
+
+  // Order info
+  document.getElementById("orderInfo").innerHTML = `
+    <div style="font-weight:900;">Order ID: ${order.orderId}</div>
+    <div class="muted small">Placed: ${new Date(order.createdAt).toLocaleString()}</div>
+  `;
+
+  document.getElementById("eta").textContent = order.eta || "-";
+
+  // Address (fallback safe)
+  const c = order.customer || {};
+  const addrText = [
+    c.fullName ? c.fullName : null,
+    c.phone ? c.phone : null,
+    c.address1 ? c.address1 : null,
+    c.address2 ? c.address2 : null,
+    [c.postcode, c.city, c.state].filter(Boolean).join(" ")
+  ].filter(Boolean).join("<br>");
+  document.getElementById("addr").innerHTML = addrText || "-";
+
+  // Payment (fallback safe)
+  const p = order.payment || {};
+  const payText = p.method
+    ? (p.method === "fpx" ? `Online Banking (FPX) — ${p.bank || "Selected bank"}`
+      : p.method === "ewallet" ? `Touch 'n Go eWallet`
+      : `Debit / Credit Card`)
+    : "-";
+  document.getElementById("pay").textContent = payText;
+
+  // Summary list (your 2-column layout)
+  const itemsHtml = (order.items || []).map(it=>`
+    <div class="sumItem">
+      <div>
+        <div class="sumName">${it.name}</div>
+        <div class="muted small">${it.size} × ${it.qty}</div>
+      </div>
+      <div class="sumPrice">${money(it.lineTotal)}</div>
+    </div>
+  `).join("");
+
+  document.getElementById("summary").innerHTML = `
+    ${itemsHtml}
+    <hr class="hr">
+    <div class="sumRow"><span>Subtotal</span><span>${money(order.totals.subtotal)}</span></div>
+    <div class="sumRow"><span>Delivery</span><span>${money(order.totals.delivery)}</span></div>
+    <div class="sumRow"><span>Discount</span><span>- ${money(order.totals.discount)}</span></div>
+    <hr class="hr">
+    <div class="sumRow total"><span>Total</span><span>${money(order.totals.grand)}</span></div>
+  `;
+
+  // PDF receipt
+  document.getElementById("downloadReceipt").addEventListener("click",(e)=>{
+    e.preventDefault();
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    let y = 14;
+
+    doc.setFontSize(16);
+    doc.text("CrunchLoop Receipt", 10, y); y += 10;
+
+    doc.setFontSize(11);
+    doc.text(`Order ID: ${order.orderId}`, 10, y); y += 7;
+    doc.text(`Placed: ${new Date(order.createdAt).toLocaleString()}`, 10, y); y += 7;
+    doc.text(`ETA: ${order.eta || "-"}`, 10, y); y += 10;
+
+    doc.text("Items:", 10, y); y += 7;
+    (order.items||[]).forEach(it=>{
+      doc.text(`${it.name} (${it.size}) x${it.qty}  RM ${Number(it.lineTotal).toFixed(2)}`, 10, y);
+      y += 7;
+      if (y > 280) { doc.addPage(); y = 14; }
+    });
+
+    y += 4;
+    doc.text(`Subtotal: RM ${Number(order.totals.subtotal).toFixed(2)}`, 10, y); y += 7;
+    doc.text(`Delivery: RM ${Number(order.totals.delivery).toFixed(2)}`, 10, y); y += 7;
+    doc.text(`Discount: RM ${Number(order.totals.discount).toFixed(2)}`, 10, y); y += 7;
+
+    doc.setFontSize(12);
+    doc.text(`Total: RM ${Number(order.totals.grand).toFixed(2)}`, 10, y);
+
+    doc.save(`Receipt_${order.orderId}.pdf`);
+  });
+});
+</script>
+
+</body>
+</html>

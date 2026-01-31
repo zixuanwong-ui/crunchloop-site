@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CrunchLoop — Contact</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner container">
+    <a class="brand" href="index.html">
+      <img src="logo.png" alt="CrunchLoop">
+      <div><b>CrunchLoop</b><div class="muted small">Bold Crunch. Local Flavour.</div></div>
+    </a>
+    <nav class="menu">
+      <a href="index.html">Home</a>
+      <a href="products.html">Flavours</a>
+      <a href="cart.html">Cart <span class="badge" data-cart-count>0</span></a>
+      <a href="policies.html">Policies</a>
+      <a class="active" href="contact.html">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container section">
+  <h2>Contact</h2>
+  <p class="muted">This is a prototype contact page with realistic channels + feedback form.</p>
+
+  <div class="checkoutGrid">
+    <div class="card">
+      <h3>Channels</h3>
+      <div style="margin-top:10px" class="muted">
+        <div><b>Email:</b> support@crunchloop.example</div>
+        <div style="margin-top:6px"><b>WhatsApp:</b> +60 12-345 6789</div>
+        <div style="margin-top:6px"><b>Instagram:</b> <a style="color:var(--accent)" target="_blank" rel="noreferrer"
+          href="https://www.instagram.com/crunchloop.co?utm_source=qr&igsh=cDhseHVtMnJvYnNv">crunchloop.co</a></div>
+      </div>
+
+      <hr class="hr">
+
+      <h3>Map (placeholder)</h3>
+      <div style="margin-top:10px;border-radius:18px;overflow:hidden;border:1px solid rgba(255,255,255,.08)">
+        <iframe
+          title="Map"
+          src="https://www.google.com/maps?q=Kuala%20Lumpur&output=embed"
+          loading="lazy"
+          style="width:100%;height:280px;border:0;">
+        </iframe>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Send Feedback</h3>
+      <div class="muted small">This form simulates sending feedback (no backend).</div>
+
+      <div style="margin-top:10px">
+        <div class="muted small">Name</div>
+        <input id="fbName" class="input">
+      </div>
+
+      <div style="margin-top:10px">
+        <div class="muted small">Email</div>
+        <input id="fbEmail" class="input">
+      </div>
+
+      <div style="margin-top:10px">
+        <div class="muted small">Message</div>
+        <textarea id="fbMsg" class="input" rows="6"></textarea>
+      </div>
+
+      <button id="sendBtn" class="btnPrimary" style="margin-top:12px;width:100%">Send</button>
+      <div id="status" class="muted small" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div>© 2026 CrunchLoop (Prototype)</div>
+    <div><a href="policies.html">Policies</a><a href="contact.html">Contact</a></div>
+  </div>
+</main>
+
+<script src="app.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", ()=>{
+  updateCartBadge();
+
+  document.getElementById("sendBtn").onclick = ()=>{
+    const n = (document.getElementById("fbName").value||"").trim();
+    const e = (document.getElementById("fbEmail").value||"").trim();
+    const m = (document.getElementById("fbMsg").value||"").trim();
+    const s = document.getElementById("status");
+
+    if(!n || !e || !m){
+      s.textContent = "Please fill in all fields.";
+      s.style.color = "var(--danger)";
+      return;
+    }
+
+    s.textContent = "Feedback sent (prototype). Thank you!";
+    s.style.color = "var(--success)";
+
+    document.getElementById("fbName").value="";
+    document.getElementById("fbEmail").value="";
+    document.getElementById("fbMsg").value="";
+  };
+});
+</script>
+</body>
+</html>

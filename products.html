@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CrunchLoop — Flavours</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner container">
+    <a class="brand" href="index.html">
+      <img src="logo.png" alt="CrunchLoop">
+      <div><b>CrunchLoop</b><div class="muted small">Bold Crunch. Local Flavour.</div></div>
+    </a>
+    <nav class="menu">
+      <a href="index.html">Home</a>
+      <a class="active" href="products.html">Flavours</a>
+      <a href="cart.html">Cart <span class="badge" data-cart-count>0</span></a>
+      <a href="policies.html">Policies</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container section">
+  <section class="section">
+    <h1 style="margin:0 0 6px;">Flavours</h1>
+    <p class="muted" style="margin:0 0 14px;">
+      Choose a flavour, pick a size, and add to cart. Low stock shows at 5 or below.
+    </p>
+
+    <!-- Categories (clickable) -->
+    <div class="card" style="padding:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+        <div style="font-weight:900;">Categories</div>
+        <div id="catBar" class="catBar"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Product list rendered by app.js -->
+  <section class="section" id="productsList"></section>
+
+  <div class="footer">
+    <div>© 2026 CrunchLoop (Prototype)</div>
+    <div><a href="policies.html">Policies</a><a href="contact.html">Contact</a></div>
+  </div>
+</main>
+
+<script src="app.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", ()=>{
+  updateCartBadge();
+  renderCategories("catBar");
+  renderProductsPage("productsList");
+});
+</script>
+</body>
+</html>

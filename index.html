@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CrunchLoop</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner container">
+    <a class="brand" href="index.html">
+      <img src="logo.png" alt="CrunchLoop">
+      <div><b>CrunchLoop</b><div class="muted small">Bold Crunch. Local Flavour.</div></div>
+    </a>
+    <nav class="menu">
+      <a class="active" href="index.html">Home</a>
+      <a href="products.html">Flavours</a>
+      <a href="cart.html">Cart <span class="badge" data-cart-count>0</span></a>
+      <a href="policies.html">Policies</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container section">
+
+  <!-- HERO: no overlay, no crop -->
+  <section class="heroWrap">
+    <video id="heroVideo" class="heroVideo" autoplay muted loop playsinline preload="metadata">
+      <source src="Hero.mp4" type="video/mp4">
+    </video>
+
+    <!-- Audio controls (v3.2) -->
+    <div class="audioDock">
+      <button id="muteBtn" class="btnGhost audioBtn" type="button" aria-label="Mute/Unmute">🔇</button>
+      <div class="audioPanel">
+        <span id="volIcon" aria-hidden="true">🔈</span>
+        <input id="audioRange" type="range" min="0" max="1" step="0.01" value="1" aria-label="Volume">
+      </div>
+    </div>
+  </section>
+
+  <!-- Below video: About (left) + Our Best (right) in one row -->
+  <section class="section">
+    <div class="homeRow">
+
+      <div>
+        <h2>About CrunchLoop</h2>
+        <div class="card">
+          <p>
+            CrunchLoop was born from a simple obsession: snacks should feel alive the moment you bite in.
+            Not soft. Not stale. Not “just okay.” We wanted a modern Malaysian snack brand that looks clean,
+            premium, and confident — but still tastes unmistakably local.
+          </p>
+          <p>
+            Growing up here, flavour is never subtle. Sambal at family dinners. Satay smoke drifting through night markets.
+            Sweet corn comfort snacks from corner stores. That mix of heat, smoke, and comfort is what inspired CrunchLoop:
+            bold rings engineered for crunch first, then layered flavour.
+          </p>
+          <p>
+            Our Sambal Blaze hits with real spice. Sweet Corn is buttery and comforting — our easy favourite.
+            BBQ Satay is smoky, roasted, and savoury like the grill.
+            Every flavour is designed to taste “Malaysia-coded” while still feeling modern enough to sit on a premium shelf.
+          </p>
+          <p class="muted">
+            Prototype website for academic purposes. Checkout and payment flows are simulated.
+          </p>
+
+          <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;">
+            <a class="btnPrimary" href="products.html">Shop Flavours</a>
+            <a class="btnGhost" href="policies.html">View Policies</a>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h2>Our Best Seller</h2>
+        <div class="card homeBest">
+          <img src="images/sweetcorn.png" alt="Sweet Corn Crunch Rings">
+          <h3>Sweet Corn Crunch Rings</h3>
+          <p class="muted">Buttery sweet corn comfort with light, airy crunch — the “one more handful” flavour.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;">
+            <span class="pill pillBest">Best Seller</span>
+            <span class="pill">Comfort</span>
+          </div>
+          <div style="margin-top:12px;">
+            <a class="btnPrimary" href="products.html">Get Sweet Corn</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <div class="footer">
+    <div>© 2026 CrunchLoop (Prototype)</div>
+    <div><a href="policies.html">Policies</a><a href="contact.html">Contact</a></div>
+  </div>
+
+</main>
+
+<script src="app.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", ()=>{
+  updateCartBadge();
+
+  const video = document.getElementById("heroVideo");
+  const muteBtn = document.getElementById("muteBtn");
+  const volIcon = document.getElementById("volIcon");
+  const range = document.getElementById("audioRange");
+
+  video.muted = true;     // autoplay policy
+  video.volume = 1;
+
+  function syncUI(){
+    const isMuted = video.muted || video.volume === 0;
+    muteBtn.textContent = isMuted ? "🔇" : "🔊";
+    volIcon.textContent = (video.volume === 0 || isMuted) ? "🔈" : (video.volume < 0.5 ? "🔉" : "🔊");
+    range.value = String(video.volume);
+  }
+
+  async function tryPlay(){ try{ await video.play(); }catch{} }
+
+  muteBtn.addEventListener("click", async ()=>{
+    if(video.muted){
+      video.muted = false;
+      if(video.volume === 0) video.volume = 0.5;
+      await tryPlay();
+    }else{
+      video.muted = true;
+    }
+    syncUI();
+  });
+
+  range.addEventListener("input", async ()=>{
+    const v = Number(range.value);
+    video.volume = v;
+    if(v === 0){
+      video.muted = true;
+    }else{
+      if(video.muted) video.muted = false;
+      await tryPlay();
+    }
+    syncUI();
+  });
+
+  syncUI();
+});
+</script>
+</body>
+</html>

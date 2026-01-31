@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>CrunchLoop — Checkout</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="checkout">
+
+  <header class="nav">
+    <div class="nav-inner container">
+      <a class="brand" href="index.html">
+        <img src="logo.png" alt="CrunchLoop" />
+        <div class="brandText">
+          <b>CrunchLoop</b>
+          <div class="muted small">Bold Crunch. Local Flavour.</div>
+        </div>
+      </a>
+
+      <nav class="menu">
+        <a href="index.html">Home</a>
+        <a href="products.html">Flavours</a>
+        <a href="cart.html">Cart <span class="badge" data-cart-count>0</span></a>
+        <a href="policies.html">Policies</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container section">
+    <h2>Checkout</h2>
+    <p class="muted">Fill delivery details on the left, confirm your order summary on the right.</p>
+
+    <div class="checkoutGrid">
+      <!-- LEFT -->
+      <div class="leftCol">
+
+        <section class="card pad">
+          <h3>Delivery Details</h3>
+
+          <div class="formGrid">
+            <div class="field">
+              <label>Full Name</label>
+              <input class="input" id="fullName" type="text" placeholder="Your name" />
+            </div>
+
+            <div class="field">
+              <label>Phone</label>
+              <input class="input" id="phone" type="tel" placeholder="012-3456789" />
+            </div>
+
+            <div class="field full">
+              <label>Email</label>
+              <input class="input" id="email" type="email" placeholder="name@email.com" />
+            </div>
+
+            <div class="field full">
+              <label>Address Line 1</label>
+              <input class="input" id="addr1" type="text" placeholder="Street / House No." />
+            </div>
+
+            <div class="field full">
+              <label>Address Line 2 (Optional)</label>
+              <input class="input" id="addr2" type="text" placeholder="Unit / Building / Landmark" />
+            </div>
+
+            <div class="field">
+              <label>City</label>
+              <input class="input" id="city" type="text" />
+            </div>
+
+            <div class="field">
+              <label>Postcode</label>
+              <input class="input" id="postcode" type="text" inputmode="numeric" />
+            </div>
+
+            <div class="field">
+              <label>State</label>
+              <input class="input" id="state" type="text" />
+            </div>
+
+            <div class="field full">
+              <label>Notes (optional)</label>
+              <textarea class="input" id="notes" rows="3" placeholder="Delivery notes, gate code, etc."></textarea>
+            </div>
+          </div>
+        </section>
+
+        <!-- Discount Code (above payment) -->
+        <section class="card pad" style="margin-top:18px;">
+          <h3>Discount Code</h3>
+          <div class="couponRow">
+            <input class="input" id="couponInput" type="text" placeholder="Enter code (e.g. CRUNCH10)" />
+            <button class="btnPrimary" id="applyCouponBtn" type="button">Apply</button>
+          </div>
+          <div id="couponMsg" class="inlineMsg muted small" style="margin-top:10px;"></div>
+        </section>
+
+        <!-- Payment Method -->
+        <section class="card pad" style="margin-top:18px;">
+          <h3>Payment Method</h3>
+
+          <div class="payOption">
+            <label class="radioRow">
+              <input type="radio" name="payMethod" value="ewallet" checked />
+              <div>
+                <div class="payTitle">Touch 'n Go eWallet</div>
+                <div class="muted">Payment verified instantly (prototype).</div>
+              </div>
+            </label>
+          </div>
+
+          <hr class="hr">
+
+          <div class="payOption">
+            <label class="radioRow">
+              <input type="radio" name="payMethod" value="fpx" />
+              <div style="flex:1;">
+                <div class="payTitle">Online Banking (FPX)</div>
+                <div class="muted">Select your bank (prototype).</div>
+
+                <select class="input" id="bankSelect" style="margin-top:10px;">
+                  <option value="Maybank">Maybank</option>
+                  <option value="CIMB">CIMB</option>
+                  <option value="Public Bank">Public Bank</option>
+                  <option value="RHB">RHB</option>
+                  <option value="Hong Leong Bank">Hong Leong Bank</option>
+                  <option value="AmBank">AmBank</option>
+                  <option value="Bank Islam">Bank Islam</option>
+                  <option value="Bank Rakyat">Bank Rakyat</option>
+                  <option value="HSBC">HSBC</option>
+                  <option value="UOB">UOB</option>
+                </select>
+              </div>
+            </label>
+          </div>
+
+          <hr class="hr">
+
+          <div class="payOption">
+            <label class="radioRow">
+              <input type="radio" name="payMethod" value="card" />
+              <div>
+                <div class="payTitle">Debit / Credit Card</div>
+                <div class="muted">Visa / Mastercard (prototype).</div>
+              </div>
+            </label>
+          </div>
+
+          <div id="placeMsg" class="inlineMsg muted small" style="margin-top:12px;"></div>
+
+          <button class="btnPrimary btnFull" id="placeOrderBtn" type="button" style="margin-top:14px;">
+            Place Order
+          </button>
+        </section>
+      </div>
+
+      <!-- RIGHT -->
+      <aside class="card pad rightCol">
+        <div class="sumHead">
+          <h3 style="margin:0;">Order Summary</h3>
+
+          <div class="etaBadge" id="etaBadge">
+            <span class="dot"></span>
+            <span id="etaText">Estimated Delivery: —</span>
+          </div>
+        </div>
+
+        <div id="orderItems" class="sumItems" style="margin-top:16px;">
+          <div class="muted">Loading…</div>
+        </div>
+
+        <hr class="hr" style="margin:16px 0;">
+
+        <div class="sumLines" id="sumLines"></div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    // ===== Checkout-only qty control (DO NOT TOUCH other pages) =====
+    const STOCK_KEY_LOCAL = window.STOCK_KEY || "crunchloop_stock_v4";
+
+    function getPayMethod() {
+      return document.querySelector('input[name="payMethod"]:checked')?.value || "ewallet";
+    }
+
+    function readStock() {
+      try {
+        const raw = localStorage.getItem(STOCK_KEY_LOCAL);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function writeStock(stock) {
+      localStorage.setItem(STOCK_KEY_LOCAL, JSON.stringify(stock));
+    }
+
+    function renderCheckoutItemsLikeCart(cart) {
+      const stock = readStock();
+
+      if (!cart.length) {
+        return `<div class="muted">Cart is empty. <a href="products.html" style="color:var(--accent);">Go shopping</a>.</div>`;
+      }
+
+      return cart.map(it => {
+        const remaining = Number(stock[it.sku] ?? 0); // remaining stock NOT in cart
+        const canPlus = remaining > 0;
+        const canMinus = Number(it.qty || 0) > 1;
+
+        const outHint = remaining <= 0
+          ? `<span class="stockTag out" style="margin-top:8px;display:inline-block;">Out of stock (cannot increase)</span>`
+          : ``;
+
+        return `
+          <div class="cartItemRow">
+            <div class="cartItemLeft">
+              <div class="thumb">
+                <img src="${it.image}" alt="${it.name}">
+              </div>
+
+              <div class="cartItemInfo">
+                <div class="cartItemTitle">${it.name}</div>
+                <div class="muted">${it.size} · ${money(it.unitPrice)} each</div>
+                <div class="muted small">SKU: ${it.sku}</div>
+                ${outHint}
+              </div>
+            </div>
+
+            <div class="cartItemQty">
+              <button class="qtyBtn" type="button" ${canMinus ? "" : "disabled"} onclick="coDec('${it.id}')">-</button>
+              <div class="qtyNum">${it.qty}</div>
+              <button class="qtyBtn" type="button" ${canPlus ? "" : "disabled"} onclick="coInc('${it.id}')">+</button>
+            </div>
+
+            <div class="cartItemTotal">${money(it.unitPrice * it.qty)}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderSummaryLines(cart, couponCode) {
+      const totals = computeTotals(cart, couponCode);
+
+      const deliveryNote = totals.delivery === 0
+        ? `Free delivery (over RM${FREE_DELIVERY_ABOVE.toFixed(0)})`
+        : `Free over RM${FREE_DELIVERY_ABOVE.toFixed(0)}`;
+
+      return `
+        <div class="line">
+          <span>Subtotal</span>
+          <span>${money(totals.subtotal)}</span>
+        </div>
+        <div class="line">
+          <span>Delivery <span class="muted small">(${deliveryNote})</span></span>
+          <span>${money(totals.delivery)}</span>
+        </div>
+        <div class="line">
+          <span>Discount <span class="muted small">${totals.coupon?.code ? `(${totals.coupon.code})` : ""}</span></span>
+          <span>- ${money(totals.discount)}</span>
+        </div>
+        <hr class="hr" style="margin:12px 0;">
+        <div class="line total">
+          <span>Total</span>
+          <span>${money(totals.total)}</span>
+        </div>
+      `;
+    }
+
+    function rerenderAll() {
+      updateCartBadge();
+
+      const cart = loadCart();
+      const coupon = getCoupon();
+
+      document.getElementById("orderItems").innerHTML = renderCheckoutItemsLikeCart(cart);
+      document.getElementById("sumLines").innerHTML = renderSummaryLines(cart, coupon.code);
+
+      document.getElementById("etaText").textContent = "Estimated Delivery: " + estimateDelivery();
+    }
+
+    // ===== Checkout-only qty functions (stock-linked) =====
+    window.coInc = function(id){
+      const cart = loadCart();
+      const it = cart.find(x => x.id === id);
+      if(!it) return;
+
+      const stock = readStock();
+      const remaining = Number(stock[it.sku] ?? 0);
+
+      // + only if remaining stock > 0
+      if(remaining <= 0) return;
+
+      it.qty = Number(it.qty || 0) + 1;
+      stock[it.sku] = remaining - 1;
+
+      writeStock(stock);
+      saveCart(cart);
+      rerenderAll();
+    };
+
+    window.coDec = function(id){
+      const cart = loadCart();
+      const it = cart.find(x => x.id === id);
+      if(!it) return;
+
+      const qty = Number(it.qty || 0);
+      if(qty <= 1) return; // do not go below 1
+
+      const stock = readStock();
+      const remaining = Number(stock[it.sku] ?? 0);
+
+      it.qty = qty - 1;
+      stock[it.sku] = remaining + 1; // return 1 back to stock
+
+      writeStock(stock);
+      saveCart(cart);
+      rerenderAll();
+    };
+
+    // ===== Page boot =====
+    document.addEventListener("DOMContentLoaded", () => {
+      // Load saved coupon into input
+      const saved = getCoupon();
+      document.getElementById("couponInput").value = saved.code || "";
+
+      rerenderAll();
+
+      // Apply coupon
+      document.getElementById("applyCouponBtn").addEventListener("click", () => {
+        const code = document.getElementById("couponInput").value || "";
+        const v = validateCoupon(code);
+
+        const msg = document.getElementById("couponMsg");
+        if (!v.ok) {
+          msg.textContent = "Invalid code. Try CRUNCH10.";
+          msg.className = "inlineMsg muted small error";
+          setCoupon("");
+        } else {
+          setCoupon(v.code);
+          msg.textContent = v.code ? ("Applied: " + v.label) : "Coupon cleared.";
+          msg.className = "inlineMsg muted small success";
+        }
+        rerenderAll();
+      });
+
+      // Place order
+      document.getElementById("placeOrderBtn").addEventListener("click", () => {
+        const cart = loadCart();
+        const placeMsg = document.getElementById("placeMsg");
+        placeMsg.textContent = "";
+        placeMsg.className = "inlineMsg muted small";
+
+        if (!cart.length) {
+          placeMsg.textContent = "Your cart is empty.";
+          placeMsg.className = "inlineMsg muted small error";
+          return;
+        }
+
+        const paymentMethod = getPayMethod();
+        const bank = document.getElementById("bankSelect").value;
+
+        const payload = {
+          customer: {
+            fullName: document.getElementById("fullName").value.trim(),
+            phone: document.getElementById("phone").value.trim(),
+            email: document.getElementById("email").value.trim(),
+            address1: document.getElementById("addr1").value.trim(),
+            address2: document.getElementById("addr2").value.trim(),
+            city: document.getElementById("city").value.trim(),
+            postcode: document.getElementById("postcode").value.trim(),
+            state: document.getElementById("state").value.trim(),
+            notes: document.getElementById("notes").value.trim()
+          },
+          payment: {
+            method: paymentMethod,
+            bank: paymentMethod === "fpx" ? bank : ""
+          }
+        };
+
+        const res = placeOrderFromCheckout(payload);
+        if (!res.ok) {
+          placeMsg.textContent = res.msg || "Unable to place order.";
+          placeMsg.className = "inlineMsg muted small error";
+          return;
+        }
+
+        window.location.href = "confirmation.html";
+      });
+    });
+  </script>
+
+  <!-- Small layout CSS kept inside checkout only (so it won't break other pages) -->
+  <style>
+    .pad{ padding:18px; }
+    .checkoutGrid{
+      display:grid;
+      grid-template-columns:minmax(0,1.05fr) minmax(0,0.95fr);
+      gap:24px;
+      align-items:start;
+    }
+    @media (max-width: 980px){
+      .checkoutGrid{ grid-template-columns:1fr; }
+    }
+
+    .formGrid{
+      display:grid;
+      grid-template-columns:1fr 1fr 1fr;
+      gap:14px;
+      margin-top:12px;
+    }
+    .formGrid .field{ display:flex; flex-direction:column; gap:6px; }
+    .formGrid .full{ grid-column:1 / -1; }
+
+    .couponRow{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      margin-top:10px;
+    }
+    .couponRow .input{ flex:1; }
+
+    .radioRow{
+      display:flex;
+      gap:12px;
+      align-items:flex-start;
+      cursor:pointer;
+    }
+    .radioRow input{ transform: translateY(5px); }
+
+    .payTitle{ font-weight:900; font-size:18px; }
+    .btnFull{ width:100%; }
+
+    .sumHead{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:12px;
+    }
+    .etaBadge{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding:10px 12px;
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.18);
+      max-width: 360px;
+    }
+    .etaBadge .dot{
+      width:10px;height:10px;border-radius:999px;
+      background: var(--accent, #ffb21a);
+      box-shadow: 0 0 0 6px rgba(255,178,26,.12);
+    }
+
+    .sumLines .line{
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      padding:6px 0;
+    }
+    .sumLines .total{
+      font-weight:900;
+      font-size:20px;
+    }
+
+    /* Cart-like rows inside checkout */
+    .cartItemRow{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+      padding:14px 0;
+      border-bottom:1px solid rgba(255,255,255,.08);
+    }
+    .cartItemLeft{
+      display:flex;
+      align-items:center;
+      gap:14px;
+      min-width:0;
+      flex: 1;
+    }
+    .thumb{
+      width:64px;height:64px;border-radius:14px;
+      background: rgba(0,0,0,.25);
+      border:1px solid rgba(255,255,255,.08);
+      display:flex;align-items:center;justify-content:center;
+      overflow:hidden;
+      flex: 0 0 auto;
+    }
+    .thumb img{
+      width:100%;height:100%;
+      object-fit:contain;
+    }
+    .cartItemInfo{ min-width:0; }
+    .cartItemTitle{
+      font-weight:900;
+      font-size:18px;
+      line-height:1.1;
+      margin-bottom:4px;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      max-width: 360px;
+    }
+    .cartItemQty{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      flex: 0 0 auto;
+    }
+    .qtyBtn{
+      width:44px;height:44px;border-radius:18px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.18);
+      color: var(--text, #fff);
+      font-weight:900;
+      cursor:pointer;
+    }
+    .qtyBtn:disabled{ opacity:.45; cursor:not-allowed; }
+    .qtyNum{
+      width:64px;height:44px;border-radius:18px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.18);
+      display:flex;align-items:center;justify-content:center;
+      font-weight:900;
+    }
+    .cartItemTotal{
+      font-weight:900;
+      font-size:20px;
+      white-space:nowrap;
+      flex: 0 0 auto;
+    }
+  </style>
+</body>
+</html>

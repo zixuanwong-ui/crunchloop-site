@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>CrunchLoop — Cart</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+<header class="nav">
+  <div class="nav-inner container">
+    <a class="brand" href="index.html">
+      <img src="logo.png" alt="CrunchLoop" />
+      <div>
+        <b>CrunchLoop</b>
+        <div class="muted small">Bold Crunch. Local Flavour.</div>
+      </div>
+    </a>
+
+    <nav class="menu">
+      <a href="index.html">Home</a>
+      <a href="products.html">Flavours</a>
+      <a href="cart.html">Cart <span class="badge" data-cart-count>0</span></a>
+      <a href="policies.html">Policies</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container section">
+  <h2>Your Cart</h2>
+  <p class="muted">Adjust quantities, then proceed to checkout.</p>
+
+  <div class="cartGrid">
+    <!-- LEFT: Items -->
+    <div class="card pad18">
+      <h3 class="h3">Items</h3>
+      <div id="cartItems" class="checkoutItems"></div>
+    </div>
+
+    <!-- RIGHT: Summary -->
+    <div class="card pad18">
+      <h3 class="h3">Summary</h3>
+
+      <div id="cartTotals"></div>
+
+      <div class="cartActions">
+        <a class="btnGhost" href="products.html">Continue Shopping</a>
+        <a class="btnPrimary" href="checkout.html">Proceed to Checkout</a>
+      </div>
+
+      <div class="muted small" style="margin-top:10px;">
+        Delivery: <b>Free over RM30</b>, otherwise <b>RM5</b>.
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="app.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", ()=>{
+  updateCartBadge();
+
+  const STOCK_KEY = window.STOCK_KEY || "crunchloop_stock_v4";
+  const FREE_DELIVERY_ABOVE = 30.0;
+  const DELIVERY_FEE = 5.0;
+
+  function readStock(){
+    try{
+      const raw = localStorage.getItem(STOCK_KEY);
+      return raw ? JSON.parse(raw) : {};
+    }catch{ return {}; }
+  }
+  function writeStock(stock){
+    localStorage.setItem(STOCK_KEY, JSON.stringify(stock));
+  }
+
+  function calcCartTotals(cart){
+    const subtotal = cart.reduce((s,it)=> s + Number(it.unitPrice||0)*Number(it.qty||0), 0);
+    const delivery = (subtotal >= FREE_DELIVERY_ABOVE) ? 0 : (cart.length ? DELIVERY_FEE : 0);
+    const total = subtotal + delivery;
+    return { subtotal, delivery, total };
+  }
+
+  function renderCart(){
+    const itemsHost = document.getElementById("cartItems");
+    const totalsHost = document.getElementById("cartTotals");
+
+    const cart = loadCart();
+    const stock = readStock();
+
+    if(!cart.length){
+      itemsHost.innerHTML = `<div class="muted">Cart is empty. <a href="products.html" style="color:var(--accent);">Shop flavours</a>.</div>`;
+      totalsHost.innerHTML = "";
+      return;
+    }
+
+    // Items (same UI as your screenshot)
+    itemsHost.innerHTML = cart.map(it=>{
+      const remaining = Number(stock[it.sku] || 0); // remaining stock not yet in cart
+      const canPlus = remaining > 0;
+
+      return `
+        <div class="coItem">
+          <div class="coThumb">
+            <img src="${it.image}" alt="${it.name}">
+          </div>
+
+          <div class="coInfo">
+            <div class="coName">${it.name}</div>
+            <div class="muted small">${it.size} • ${money(it.unitPrice)} each</div>
+            <div class="muted small">SKU: ${it.sku}</div>
+            ${remaining<=0 ? `<div class="stockTag out">Out of stock (cannot increase)</div>` : ``}
+          </div>
+
+          <div class="coQty">
+            <button class="qtyBtn" onclick="cartDec('${it.id}')">−</button>
+            <div class="qtyNum">${it.qty}</div>
+            <button class="qtyBtn" ${canPlus ? "" : "disabled"} onclick="cartInc('${it.id}')">+</button>
+          </div>
+
+          <div class="coRight">
+            <div class="coLineTotal">${money(it.unitPrice * it.qty)}</div>
+            <button class="btnGhost btnSm" onclick="cartRemove('${it.id}')">Remove</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    // Totals
+    const totals = calcCartTotals(cart);
+    totalsHost.innerHTML = `
+      <div class="sumRow"><span>Subtotal</span><span>${money(totals.subtotal)}</span></div>
+      <div class="sumRow">
+        <span>Delivery <span class="muted small">${totals.delivery===0 ? `(Free over RM30)` : ``}</span></span>
+        <span>${money(totals.delivery)}</span>
+      </div>
+      <hr class="hr">
+      <div class="sumRow total"><span>Total</span><span>${money(totals.total)}</span></div>
+    `;
+  }
+
+  // ----- Qty controls with stock sync -----
+  window.cartInc = function(id){
+    const cart = loadCart();
+    const it = cart.find(x=>x.id===id);
+    if(!it) return;
+
+    const stock = readStock();
+    const remaining = Number(stock[it.sku] || 0);
+    if(remaining <= 0){
+      renderCart();
+      return;
+    }
+
+    it.qty += 1;
+    stock[it.sku] = remaining - 1;
+
+    writeStock(stock);
+    saveCart(cart);
+    renderCart();
+  };
+
+  window.cartDec = function(id){
+    const cart = loadCart();
+    const it = cart.find(x=>x.id===id);
+    if(!it) return;
+
+    if(it.qty <= 1) return; // keep at least 1
+
+    const stock = readStock();
+    const remaining = Number(stock[it.sku] || 0);
+
+    it.qty -= 1;
+    stock[it.sku] = remaining + 1;
+
+    writeStock(stock);
+    saveCart(cart);
+    renderCart();
+  };
+
+  window.cartRemove = function(id){
+    const cart = loadCart();
+    const it = cart.find(x=>x.id===id);
+    if(!it) return;
+
+    const stock = readStock();
+    const remaining = Number(stock[it.sku] || 0);
+
+    stock[it.sku] = remaining + Number(it.qty || 0);
+    const next = cart.filter(x=>x.id!==id);
+
+    writeStock(stock);
+    saveCart(next);
+    renderCart();
+  };
+
+  renderCart();
+});
+</script>
+
+</body>
+</html>
